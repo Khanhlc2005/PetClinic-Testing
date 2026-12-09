@@ -80,3 +80,7 @@ replay_pid*
 ### Khanh Bui tests ###
 selenium-tests/target/
 docs/khanhbui/screenshots/tmp/
+
+### Keep Gradle/Maven wrapper jars (override *.jar above) ###
+!gradle/wrapper/gradle-wrapper.jar
+!.mvn/wrapper/maven-wrapper.jar
