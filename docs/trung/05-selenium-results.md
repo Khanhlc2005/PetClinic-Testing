@@ -1,7 +1,7 @@
 # Kết quả kiểm thử Selenium UC07, UC08 (Trung)
 
 - Người chạy: Trung. Lớp test: `VisitVetSeleniumTests` (Selenium 4.54.0, Chrome 158 headless; Page Object: `VisitFormPage`, `VetListPage`, `OwnerDetailsPage`, `OwnerFormPage`, `PetFormPage`).
-- **Môi trường: ứng dụng chạy profile mặc định (H2) ở `localhost:8080`, không phải MySQL** (xem `00-environment.md`). Kết quả tạm, phải chạy lại trên MySQL.
+- **Môi trường: ứng dụng chạy profile `mysql` trên MySQL Server 8.0.46 ở `localhost:8080`** (xem `00-environment.md`). Trước đó đã chạy trên H2 và cho cùng kết quả (6/6 đạt).
 - Lệnh: `cd selenium-tests && ../mvnw -f pom.xml test -Dtest=VisitVetSeleniumTests` (thêm `-Dheadless=false` để xem trình duyệt, `-DbaseUrl=...` để đổi địa chỉ).
 - Chỉ dùng explicit wait (`WebDriverWait`), không dùng `Thread.sleep`. Thông báo thành công tự ẩn sau 3 giây nên được đọc ngay sau khi chuyển trang.
 - Khung dùng riêng (`TrungBaseTest`, theo mẫu của Khánh); khi khung chung của Nam Anh có trên `main` thì chuyển sang (lúc kiểm tra chưa có).

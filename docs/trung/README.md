@@ -1,12 +1,13 @@
 # Phần việc của Trung: UC07 (Thêm lịch khám), UC08 (Xem danh sách bác sĩ)
 
-Nhánh `trung/uc07-uc08`. **Lưu ý môi trường:** máy chạy các test này không có Docker và MySQL (xem `00-environment.md`), nên hộp đen và Selenium chạy trên H2. Phải chạy lại trên MySQL trước khi nộp.
+Nhánh `trung/uc07-uc08`. **Môi trường:** hộp đen và Selenium chạy trên ứng dụng dùng MySQL Server 8.0.46 cài trực tiếp trên máy (không có Docker; xem `00-environment.md`). Hộp trắng chạy trên H2 / đối tượng giả.
 
 ## Thứ tự chạy
 1. Hộp trắng không cần ứng dụng.
-2. Với hộp đen và Selenium, đặt lại DB và chạy ứng dụng:
-   - Có Docker: `scripts/reset-db.sh` rồi `./mvnw spring-boot:run -Dspring-boot.run.profiles=mysql` (đợi `http://localhost:8080`). Sau mỗi lần reset DB phải khởi động lại ứng dụng vì `data.sql` chỉ nạp lúc khởi động.
-   - Không có Docker (đã dùng cho kết quả hiện tại): `./mvnw spring-boot:run` (H2, dữ liệu sạch mỗi lần khởi động).
+2. Với hộp đen và Selenium, chạy ứng dụng với MySQL:
+   - MySQL cài trực tiếp (đã dùng cho kết quả hiện tại): tạo DB `petclinic` và user `petclinic`/`petclinic` một lần, rồi `./mvnw spring-boot:run -Dspring-boot.run.profiles=mysql` (đợi `http://localhost:8080`).
+   - Có Docker: `scripts/reset-db.sh` rồi chạy lệnh trên. Sau mỗi lần reset DB phải khởi động lại ứng dụng vì `data.sql` chỉ nạp lúc khởi động.
+   - Chạy thử nhanh không cần MySQL: `./mvnw spring-boot:run` (H2, dữ liệu sạch mỗi lần khởi động); kết quả trên H2 giống MySQL, nhưng không phải số liệu chính thức.
 3. Chạy test ở terminal khác.
 
 ## Lệnh chạy từng bộ test
@@ -15,7 +16,7 @@ Nhánh `trung/uc07-uc08`. **Lưu ý môi trường:** máy chạy các test này
 | Hộp trắng (JUnit 5, Mockito) | `./mvnw test -Dtest='VisitControllerWhiteBoxTests,VetControllerWhiteBoxTests,PetTypeFormatterWhiteBoxTests'` | Không |
 | Hộp đen | `cd selenium-tests && ../mvnw -f pom.xml test -Dtest=Uc07Uc08BlackBoxTests` | Có |
 | Selenium | `cd selenium-tests && ../mvnw -f pom.xml test -Dtest=VisitVetSeleniumTests` | Có |
-| Tái hiện lỗi cache (BUG-T03) | `./mvnw test -DrunKnownBugs=true -Dtest=VetCacheKnownBugTests` | Không (H2 trong test) |
+| Tái hiện lỗi cache (BUG-T03) | `./mvnw test -DrunKnownBugs=true -Dtest=VetCacheKnownBugTests` | Không (test tự dùng H2; cùng lỗi đã tái hiện trên MySQL qua BB-08-17) |
 | Độ phủ JaCoCo | `./mvnw verify -Dmaven.test.failure.ignore=true -Dtest='VisitControllerWhiteBoxTests,VetControllerWhiteBoxTests,PetTypeFormatterWhiteBoxTests'` | Không |
 
 Tùy chọn Selenium: `-Dheadless=false` (xem trình duyệt), `-DbaseUrl=http://...` (đổi địa chỉ). Định dạng mã: `./mvnw spring-javaformat:apply` trước khi commit.
@@ -25,11 +26,11 @@ Tùy chọn Selenium: `-Dheadless=false` (xem trình duyệt), `-DbaseUrl=http:/
 | Nhóm | Tổng | Đạt | Không đạt |
 |---|---|---|---|
 | Hộp trắng | 28 | 27 | 1 (WB-processNewVisitForm-P1_nullDate) |
-| Hộp đen (H2, tạm) | 37 (+1 thủ công chưa chạy) | 32 | 5 (BB-07-05, BB-07-13, BB-07-14, BB-07-15, BB-07-16) |
-| Selenium (H2, tạm) | 6 | 6 | 0 |
-| **Cộng** | **71** | **65** | **6** (quy về 2 lỗi: BUG-T01, BUG-T02) |
+| Hộp đen (MySQL 8.0.46): 37 tự động + 1 thủ công | 38 | 32 | 6 (BB-07-05, BB-07-13, BB-07-14, BB-07-15, BB-07-16 tự động; BB-08-17 thủ công) |
+| Selenium (MySQL 8.0.46) | 6 | 6 | 0 |
+| **Cộng** | **72** | **65** | **7** (quy về 3 lỗi: BUG-T01, BUG-T02, BUG-T03) |
 
-Thêm BUG-T03 (cache bác sĩ) tái hiện bằng `VetCacheKnownBugTests`, không tính vào bảng trên.
+BUG-T03 (cache bác sĩ) cũng tái hiện ở mức tích hợp bằng `VetCacheKnownBugTests` (không tính vào bảng trên).
 
 ## Checklist
 - [x] SRS UC07, UC08 (tiếng Anh) với activity, sequence, use case phân rã (Mermaid); chưa xuất PNG
@@ -38,7 +39,7 @@ Thêm BUG-T03 (cache bác sĩ) tái hiện bằng `VetCacheKnownBugTests`, khôn
 - [x] Selenium 6 kịch bản
 - [x] Danh sách lỗi mẫu cho nhóm (`../bug-list.md`), tổng hợp (`../results-summary.md`), dàn ý slide (`../slides-outline.md`)
 - [x] Bản nháp các mục báo cáo (`report/`)
-- [ ] Chạy lại hộp đen, Selenium và BB-08-17 trên MySQL
+- [x] Chạy lại hộp đen, Selenium và BB-08-17 trên MySQL (xong; ảnh `BUG-T01-owner-page-blank-date.png` vẫn là ảnh của lần chạy H2)
 - [ ] Nhóm chốt quyết định D1..D8 trong SRS (nhất là D2, D5) và mã yêu cầu
 - [ ] Xuất sơ đồ Mermaid ra PNG (`npx @mermaid-js/mermaid-cli`; chưa chạy)
 - [ ] Chuyển Selenium sang khung chung của Nam Anh khi có trên `main`

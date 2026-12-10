@@ -1,6 +1,6 @@
 # Danh sách lỗi tìm được (Trung)
 
-Số tạm `BUG-T01`..`BUG-T03` để nhóm đánh số lại sau. Môi trường tái hiện: ứng dụng H2 (xem `00-environment.md`); cần xác nhận lại trên MySQL. Mẫu chung của nhóm: `../bug-list.md`.
+Số tạm `BUG-T01`..`BUG-T03` để nhóm đánh số lại sau. Môi trường tái hiện: ứng dụng chạy trên MySQL 8.0.46 (xem `00-environment.md`); trước đó cũng đã tái hiện trên H2. Mẫu chung của nhóm: `../bug-list.md`.
 
 ## BUG-T01: Lịch khám để trống ngày vẫn được lưu
 
@@ -13,7 +13,8 @@ Số tạm `BUG-T01`..`BUG-T03` để nhóm đánh số lại sau. Môi trườn
 | Kết quả thực tế | 302 về trang chủ nuôi, thông báo thành công; lịch khám được lưu, dòng của thú hiện **ngày trống** với mô tả "no date given". Test báo: `Status expected:<200> but was:<302>`. |
 | Gợi ý nguyên nhân | `VisitController.processNewVisitForm` chỉ từ chối khi `date != null && !date.isAfter(today)`; `Visit.date` không có `@NotNull`; cột `visits.visit_date` cho phép NULL (`schema.sql`). |
 | Ảnh chụp | `screenshots/BB_07_05.png` (phản hồi 302), `screenshots/BUG-T01-owner-page-blank-date.png` (trang chủ nuôi với lịch khám ngày trống) |
-| Chưa làm được | Đối chiếu `SELECT * FROM visits WHERE visit_date IS NULL` trên MySQL (không có MySQL). |
+| Đối chiếu SQL (MySQL) | `SELECT v.id, v.pet_id, p.owner_id, v.visit_date, left(v.description,20) FROM visits v JOIN pets p ON p.id=v.pet_id WHERE v.visit_date IS NULL` trả 1 dòng: `7, 14, 11, NULL, Trgmxhibmte-05` (do BB-07-05 vừa chạy); tổng 13 lịch khám, 1 dòng có ngày NULL. |
+| Lưu ý ảnh | `BUG-T01-owner-page-blank-date.png` chụp ở lần chạy trên H2; hiện tượng trên MySQL giống hệt (có dòng NULL ở trên) nhưng chưa chụp lại ảnh. |
 
 ## BUG-T02: ID chủ nuôi hoặc thú không tồn tại ở form lịch khám trả 500 thay vì 404
 
@@ -31,14 +32,14 @@ Số tạm `BUG-T01`..`BUG-T03` để nhóm đánh số lại sau. Môi trườn
 
 | Mục | Nội dung |
 |---|---|
-| Test liên quan | `VetCacheKnownBugTests.KB_vetCache_newVetIsVisible` (tích hợp, H2), BB-08-17 (thủ công trên MySQL, chưa chạy) (yêu cầu FR-08-07) |
+| Test liên quan | `VetCacheKnownBugTests.KB_vetCache_newVetIsVisible` (tích hợp, H2), BB-08-17 (thủ công trên MySQL 8.0.46) (yêu cầu FR-08-07) |
 | Mức độ | Thấp đến trung bình. **Phụ thuộc quyết định D5 của SRS**: nếu nhóm chấp nhận dữ liệu cũ thì đây là hành vi thiết kế, không phải lỗi. |
 | Các bước tái hiện | `./mvnw test -DrunKnownBugs=true -Dtest=VetCacheKnownBugTests`. Test gọi `VetRepository.findAll()` (nạp cache), thêm bác sĩ bằng SQL (`INSERT INTO vets ... 'CacheProbe'`), gọi lại `findAll()`, rồi xóa bác sĩ thử. Thủ công trên MySQL: xem quy trình BB-08-17 trong `05-blackbox-results.md`. |
 | Kết quả mong đợi | Lần gọi thứ hai thấy 7 bác sĩ. |
-| Kết quả thực tế | `Expected size: 7 but was: 6`: bác sĩ mới không hiện. Cả `/vets.html` và `/vets` dùng `@Cacheable("vets")`; `/actuator/caches` cho thấy cache `vets` là Caffeine `UnboundedLocalCache`, không có thời hạn hết hạn nên dữ liệu cũ tồn tại đến khi khởi động lại. |
+| Kết quả thực tế | Trên MySQL (BB-08-17): sau `INSERT INTO vets ... 'CacheProbe'` bảng `vets` có 7 dòng nhưng `/vets` vẫn trả 6 bác sĩ và trang 2 của `/vets.html` chỉ có Sharon Jenkins, không có `CacheProbe`. Ở test tích hợp: `Expected size: 7 but was: 6`: bác sĩ mới không hiện. Cả `/vets.html` và `/vets` dùng `@Cacheable("vets")`; `/actuator/caches` cho thấy cache `vets` là Caffeine `UnboundedLocalCache`, không có thời hạn hết hạn nên dữ liệu cũ tồn tại đến khi khởi động lại. |
 | Gợi ý nguyên nhân | `VetRepository.findAll()` và `findAll(Pageable)` có `@Cacheable("vets")`; `CacheConfiguration` không đặt thời hạn hay cơ chế xóa cache. |
-| Ảnh chụp | Không có (tái hiện ở mức tích hợp, không qua giao diện). Cần chụp `/vets.html` trước và sau khi chèn bác sĩ khi chạy được trên MySQL. |
-| Giới hạn | Chưa kiểm chứng trên MySQL qua giao diện; cấu hình cache giống nhau giữa H2 và MySQL nên kết quả tích hợp được coi là bằng chứng ban đầu, không phải bằng chứng cuối. |
+| Ảnh chụp | Không có; bằng chứng là kết quả lệnh SQL và `curl` ghi ở trên (chưa chụp màn hình `/vets.html` trước và sau khi chèn). |
+| Giới hạn | Đã kiểm chứng trên MySQL bằng SQL và `curl`, chưa qua trình duyệt. Dòng `CacheProbe` đã được xóa sau khi thử (bảng `vets` về 6 dòng). Vẫn phụ thuộc quyết định D5 của SRS. |
 
 ## Các điểm đã kiểm tra và không phải lỗi
 - Trình duyệt chặn ngày nhỏ hơn `min` (Chrome `rangeUnderflow`); khi bỏ `min` thì server tự từ chối ngày quá khứ và hôm nay với "Visit date must be in the future" (AT-07-03, BB-07-01, BB-07-02).

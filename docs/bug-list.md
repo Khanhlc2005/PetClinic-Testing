@@ -9,9 +9,9 @@ Mức độ: **Cao** (lỗi máy chủ, mất hoặc hỏng dữ liệu, không 
 |---|---|---|---|---|---|---|
 | BUG-K01 | Chuyển trang làm mất điều kiện tìm | UC01 | BB-01-16, AT-01-04 | Trung bình | Đã tái hiện | Khánh Bùi |
 | BUG-K02 | ID chủ nuôi không tồn tại trả 500 thay vì 404 | UC02 (và UC04) | BB-02-05, BB-02-06 | Cao | Đã tái hiện | Khánh Bùi |
-| BUG-T01 | Lịch khám để trống ngày vẫn được lưu | UC07 | BB-07-05, WB-processNewVisitForm-P1_nullDate | Trung bình | Đã tái hiện (H2) | Trung |
-| BUG-T02 | ID chủ nuôi hoặc thú không tồn tại ở form lịch khám trả 500 thay vì 404 (cùng nguyên nhân BUG-K02) | UC07 | BB-07-13..16 | Cao | Đã tái hiện (H2) | Trung |
-| BUG-T03 | Danh sách bác sĩ bị cache, bác sĩ thêm sau không hiện (phụ thuộc quyết định D5 của SRS) | UC08 | `VetCacheKnownBugTests` | Thấp đến trung bình | Đã tái hiện ở mức tích hợp (H2); chưa trên MySQL | Trung |
+| BUG-T01 | Lịch khám để trống ngày vẫn được lưu | UC07 | BB-07-05, WB-processNewVisitForm-P1_nullDate | Trung bình | Đã tái hiện (H2 và MySQL) | Trung |
+| BUG-T02 | ID chủ nuôi hoặc thú không tồn tại ở form lịch khám trả 500 thay vì 404 (cùng nguyên nhân BUG-K02) | UC07 | BB-07-13..16 | Cao | Đã tái hiện (H2 và MySQL) | Trung |
+| BUG-T03 | Danh sách bác sĩ bị cache, bác sĩ thêm sau không hiện (phụ thuộc quyết định D5 của SRS) | UC08 | BB-08-17, `VetCacheKnownBugTests` | Thấp đến trung bình | Đã tái hiện trên MySQL (BB-08-17) và ở mức tích hợp (H2) | Trung |
 
 Các điểm nghi trong kế hoạch của Khánh Vũ và Nam Anh (trùng chủ nuôi, tên thú khác dấu trên MySQL, sửa thú với loại trống) chưa có trong bảng vì chưa có số liệu của họ.
 
