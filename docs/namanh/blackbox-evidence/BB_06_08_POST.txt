@@ -1,0 +1,5 @@
+Mã HTTP: 500
+Địa chỉ: http://localhost:8081/owners/3/pets/9999/edit
+Location: 
+
+{"timestamp":"2026-12-10T11:50:17.476Z","status":500,"error":"Internal Server Error","path":"/owners/3/pets/9999/edit"}
