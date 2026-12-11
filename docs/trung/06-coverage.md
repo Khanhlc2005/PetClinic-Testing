@@ -1,6 +1,6 @@
 # Độ phủ JaCoCo (Trung)
 
-Lệnh: `./mvnw verify -Dmaven.test.failure.ignore=true -Dtest='VisitControllerWhiteBoxTests,VetControllerWhiteBoxTests,PetTypeFormatterWhiteBoxTests'` (JaCoCo đã cấu hình sẵn trong `pom.xml`, báo cáo ở `target/site/jacoco/`). `-Dmaven.test.failure.ignore=true` cần thiết vì có 1 test không đạt (BUG-T01); nếu không báo cáo JaCoCo không được tạo.
+Lệnh: `./mvnw verify -DrunKnownBugs=true -Dmaven.test.failure.ignore=true -Dtest='VisitControllerWhiteBoxTests,VetControllerWhiteBoxTests,PetTypeFormatterWhiteBoxTests'` (JaCoCo đã cấu hình sẵn trong `pom.xml`, báo cáo ở `target/site/jacoco/`). `-Dmaven.test.failure.ignore=true` cần thiết vì có 1 test không đạt (BUG-T01); nếu không báo cáo JaCoCo không được tạo.
 Số liệu trích từ `target/site/jacoco/jacoco.xml` cho đúng 4 hàm, tính khi chỉ chạy 28 test hộp trắng của Trung.
 
 | Hàm | Dòng phủ | Nhánh phủ | Lệnh (instruction) phủ | Độ phức tạp JaCoCo | V(G) của nhóm |

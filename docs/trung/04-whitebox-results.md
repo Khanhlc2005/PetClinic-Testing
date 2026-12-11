@@ -1,6 +1,6 @@
 # Kết quả kiểm thử hộp trắng (Trung)
 
-Người chạy: Trung. Lệnh: `./mvnw test -Dtest='VisitControllerWhiteBoxTests,VetControllerWhiteBoxTests,PetTypeFormatterWhiteBoxTests'`.
+Người chạy: Trung. Lệnh: `./mvnw test -DrunKnownBugs=true -Dtest='VisitControllerWhiteBoxTests,VetControllerWhiteBoxTests,PetTypeFormatterWhiteBoxTests'` (cờ `-DrunKnownBugs=true` bật `WB_processNewVisitForm_P1_nullDate`; không có cờ thì test này bị bỏ qua để CI không đỏ, còn lại 27 test chạy và đều đạt).
 Kết quả: **28 test, 27 đạt, 1 không đạt** (WB-processNewVisitForm-P1_nullDate, lỗi BUG-T01). Kỳ vọng lấy từ SRS (`01-srs-uc07-uc08.md`), không sửa sau khi chạy.
 Tên phương thức Java dùng gạch dưới (`WB_processNewVisitForm_P1`) tương ứng mã `WB-processNewVisitForm-P1`.
 
