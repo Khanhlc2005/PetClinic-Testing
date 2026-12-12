@@ -2,7 +2,7 @@ services:
   mysql:
     image: mysql:26.10
     ports:
-      - "3306:3306"
+      - "${PETCLINIC_MYSQL_PORT:-3306}:3306"
     environment:
       - MYSQL_ROOT_PASSWORD=
       - MYSQL_ALLOW_EMPTY_PASSWORD=true
