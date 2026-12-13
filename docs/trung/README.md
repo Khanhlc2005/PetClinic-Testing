@@ -54,7 +54,8 @@ BUG-T03 (cache bác sĩ) cũng tái hiện ở mức tích hợp bằng `VetCach
 - `06-coverage.md`: độ phủ JaCoCo.
 - `06-bugs.md`: danh sách lỗi.
 - `screenshots/`: ảnh minh chứng (tên theo ID test; `BUG-T01-owner-page-blank-date.png` chụp tay bằng Chrome headless).
-- `report/`: bản nháp các mục báo cáo 2.1.4, 2.3.9 đến 2.3.11, 2.4.4, 2.5.4, 2.6.4, 2.7.2, 2.7.4.
+- `diagrams/`: sơ đồ use case phân rã UC07 và UC08 (mục 2.3.2, SRS mục 8).
+- `report/`: bản nháp các mục báo cáo 2.1.4, 2.3.2, 2.3.9 đến 2.3.11, 2.4.4, 2.5.4, 2.6.4, 2.7.2, 2.7.4.
 
 ## Mã nguồn test
 - `src/test/java/.../owner/VisitControllerWhiteBoxTests.java`, `owner/PetTypeFormatterWhiteBoxTests.java`, `vet/VetControllerWhiteBoxTests.java`, `vet/VetCacheKnownBugTests.java`
