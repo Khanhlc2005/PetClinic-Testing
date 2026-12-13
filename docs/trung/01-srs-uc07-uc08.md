@@ -94,6 +94,16 @@ One actor, the clinic staff member, who is assumed to be familiar with the clini
 | FR-07-10 | When validation fails, no visit shall be stored and the entered values shall remain in the form. |
 | FR-07-11 | Only the date and the description shall be read from the request; other fields, such as `id`, shall be ignored. |
 
+**Acceptance criteria**
+| ID | Requirements | Given | When | Then |
+|---|---|---|---|---|
+| AC-07-1 | FR-07-07, FR-07-08 | An existing owner and one of their pets | Staff submit a future date and a description of 1 to 255 characters | The visit is stored for the pet, staff are redirected to the owner page, "Your visit has been booked" is shown and the visit is listed under the pet |
+| AC-07-2 | FR-07-03, FR-07-10 | The visit form is open | Staff submit today or a past date | The form is shown again with "Visit date must be in the future", the entered values are kept and nothing is stored |
+| AC-07-3 | FR-07-02, FR-07-04 | The visit form is open | Staff submit an empty date or a text that is not a `yyyy-MM-dd` date | An error is shown on the date field, nothing is stored and there is no server error |
+| AC-07-4 | FR-07-05, FR-07-06 | The visit form is open | Staff submit a description that is empty, only spaces or longer than 255 characters | An error is shown on the description field and nothing is stored; a description of exactly 255 characters is accepted |
+| AC-07-5 | FR-07-09 | An owner or pet that does not exist, or a pet that belongs to another owner | Staff open or submit the visit form | The system answers HTTP 404 and nothing is stored |
+| AC-07-6 | FR-07-11 | A valid submission that also contains other fields such as `id` | The form is submitted | Only the date and the description are used; the other fields are ignored |
+
 **Activity diagram (Mermaid)**
 ```mermaid
 flowchart TD
@@ -194,6 +204,18 @@ sequenceDiagram
 | FR-08-07 | The list (HTML and JSON) shall reflect the data in the database, so that a veterinarian added to the database appears without restarting the application. |
 | FR-08-08 | When there are no veterinarians, page 1 shall show an empty table without error. |
 
+**Acceptance criteria**
+| ID | Requirements | Given | When | Then |
+|---|---|---|---|---|
+| AC-08-1 | FR-08-01 | More than five veterinarians exist | Staff open "Veterinarians" | Page 1 shows the first five with first name, last name and specialties, and a link to the next page |
+| AC-08-2 | FR-08-02 | A veterinarian without specialty and one with several specialties | The page is shown | The first shows "none"; the second shows all specialties in alphabetical order |
+| AC-08-3 | FR-08-03 | The list has more than one page | Staff are on the first or the last page | The links that do not apply (first and previous, or next and last) are not links. With one page only, no navigation is shown |
+| AC-08-4 | FR-08-04 | The list has N pages | Staff request page 0, a negative page or page N+1 | The system redirects to page 1 |
+| AC-08-5 | FR-08-05 | Any list | Staff request a page that is not an integer (for example `abc`) | The system answers with a client error (400) and never with HTTP 500 |
+| AC-08-6 | FR-08-06 | Veterinarians exist | A client requests `/vets` as JSON | All veterinarians are returned with their specialties |
+| AC-08-7 | FR-08-07 | The list was shown once | A veterinarian is added to the database | It appears in the HTML list and in the JSON without restarting the application (not met by the current application, see BUG-T03 and decision D5) |
+| AC-08-8 | FR-08-08 | The database has no veterinarians | Staff open page 1 | An empty table is shown without error |
+
 **Activity diagram (Mermaid)**
 ```mermaid
 flowchart TD
@@ -289,36 +311,34 @@ Sample data: 6 veterinarians (James Carter with no specialty; Helen Leary: radio
 | D7 | Description made only of whitespace | Rejected (FR-07-05), consistent with a mandatory field. |
 | D8 | Page numbers: is `/vets` paged? | No; `/vets` returns the whole list (FR-08-06), as it is a machine-readable resource. |
 
-## 8. Use case diagrams (decomposed)
+## 8. Use case diagrams (decomposed) (section 2.3.2 of the report)
 
-Visit group (Mermaid has no UML use-case notation; ovals are drawn as rounded nodes):
-```mermaid
-flowchart LR
-    S(["Staff"])
-    subgraph Visit["Visit group"]
-        UC02(["UC02 View owner details (out of this author's scope)"])
-        UC07(["UC07 Add visit"])
-    end
-    S --- UC07
-    S --- UC02
-    UC07 -. "&lt;&lt;precedes&gt;&gt;" .- UC02
-```
+The two use cases are decomposed in UML use case notation (Mermaid has no use case notation, so the diagrams are images in `docs/trung/diagrams/`). The system boundary groups a use case with its sub-functions. An `<<include>>` arrow points from the base use case to a function that is always part of it. An `<<extend>>` arrow points from an optional or exceptional behaviour to the base use case. The only actor is Staff.
 
-Veterinarian group:
-```mermaid
-flowchart LR
-    S(["Staff"])
-    subgraph Vets["Veterinarian group"]
-        UC08(["UC08 View veterinarian list"])
-        UC08a(["Browse pages (HTML)"])
-        UC08b(["Get list as JSON (/vets)"])
-    end
-    S --- UC08
-    UC08 -. "&lt;&lt;include&gt;&gt;" .-> UC08a
-    UC08 -. "&lt;&lt;extend&gt;&gt;" .-> UC08b
-```
+**Visit management (UC07)**
 
-Export to PNG (optional, requires Node.js): `npx @mermaid-js/mermaid-cli -i <file.mmd> -o <file.png>` for each diagram block copied to its own `.mmd` file.
+![Decomposed use case diagram of UC07 Add Visit](diagrams/uc_decomp_uc07.png)
+
+| Relationship | Sub use case | Meaning | Requirements |
+|---|---|---|---|
+| include | Open the visit form | Shows the pet, the default date (tomorrow) and the previous visits | FR-07-01 |
+| include | Validate visit data | Checks that the date is a valid future date and the description is 1 to 255 non-blank characters | FR-07-02 to FR-07-06 |
+| include | Store the visit for the pet | Saves the visit, redirects to the owner page and shows the success message | FR-07-07, FR-07-08, FR-07-11 |
+| extend | Show validation errors on the form | Applies when validation fails; the values are kept and nothing is stored | FR-07-10 |
+| extend | Show 404 error page | Applies when the owner or pet is missing, or the pet belongs to another owner | FR-07-09 |
+
+**Veterinarian list (UC08)**
+
+![Decomposed use case diagram of UC08 View Veterinarian List](diagrams/uc_decomp_uc08.png)
+
+| Relationship | Sub use case | Meaning | Requirements |
+|---|---|---|---|
+| include | Show the veterinarians of the requested page | Five veterinarians per page, page 1 by default | FR-08-01, FR-08-07, FR-08-08 |
+| include | Show the specialties of each veterinarian | All specialties in alphabetical order, "none" if there is none | FR-08-02 |
+| include | Show page navigation links | Shown only when there is more than one page; links that do not apply are disabled | FR-08-03 |
+| extend | Get the whole list as JSON | The client requests `/vets` instead of the HTML page | FR-08-06 |
+| extend | Redirect to page 1 | Applies when the page number is below 1 or above the last page | FR-08-04 |
+| extend | Show 400 error | Applies when the page number is not an integer | FR-08-05 |
 
 ## 9. Out of scope
 
